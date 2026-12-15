@@ -23,34 +23,23 @@ The personal portfolio of **Vulavala Pushyanth Reddy** — CS undergrad and full
 
 ## Two universes, one URL
 
-The site boots in the **student** universe: a warm, tactile sticker notebook (cream `#F5EFE3` paper, coral `#E8603C`, leaf `#3E7C4F`, sun `#F2B33D`) with taped polaroids, sticker chips and a roaming infinity mascot. Tap the **∞ tile at the end of either dock** and reality folds: an iris sheet opens from the exact tap point, a large infinity glyph sweeps across the cover, and the page reopens in the **dev** universe — a dark terminal (`#0B0E11`, phosphor green `#7EE787`) where every section is a terminal window, every heading a `$` prompt, and the certificates live in `~/certs`.
+The **Notebook** opens on a taped portrait, warm paper, coral ink, and a grid you can draw on. **Dev** uses phosphor green, a command prompt with three working commands, and pixel-art versions of each project. Switch from the header or tap the ∞ tile in the dock. The Infinity Fold keeps your place and the project you have open. Visitors who prefer reduced motion get a short fade.
 
-| | Student (default) | Dev |
-| :--- | :--- | :--- |
-| **Skin** | Sticker notebook — paper, tape, offset ink shadows | Terminal — windows, prompts, phosphor glow |
-| **Palette** | cream · coral · leaf · sun | near-black · phosphor green |
-| **Wayfinder** | Rover mascot + sticker-shelf dock | DevDock (terminal-skinned) |
-| **Tone** | "the human · shipped work · the arsenal" | `$ whoami · ~/work · stack.json` |
-
-Both surfaces follow the exact same section flow — about → hero/marquee → work → technologies → laws/beliefs → certificates → connect → footer — and share one state layer (Zustand), so they can never drift apart.
-
-- **Toggle**: the ∞ dock tile, in either universe
-- **Deep links**: `#dev` / `#student` hash links boot the site straight into a universe (shareable)
-- **Persistence**: your last universe is remembered across visits
-- **Reduced motion**: the fold collapses to a calm crossfade
+Use `#student` or `#dev` to share a specific view. The last theme and unlocked discoveries stay in the visitor’s browser. If storage is unavailable the controls still work for the current visit.
 
 ## Features
 
-- **Flippable portrait card** — a real photograph on one face, the in-house "resident infinity" doodle on the other; springy side-hinge flip in student mode, top-hinge CRT-glitch swap in dev mode. Keyboard accessible.
-- **Work case studies** — [Lemniscate ∞](https://github.com/Pushyanth02/Lemniscate) (local-first AI reading room), [Archmage](https://pushyanth02.github.io/Archmage/) (AI-powered creative suite), and [Dungeoncore Necromancer](https://pushyanth02.github.io/Dungeoncore-Necromancer/) (serialized novel & narrative engine), each with live demo + source links.
-- **Resume modal** — PDF view and a clean-text view side by side, with download. Code-split: the chunk loads on first open.
-- **Certificates with Hover Image Reveal** — hover (or tap, on any device) a certificate row and the whole certificate floats out, fitted edge-to-edge; the dev terminal keeps its `ls ~/certs` PDF links.
-- **Contact form → prefilled Gmail compose** — a validated form that hands off to a prefilled Gmail draft addressed to [pushyanth2008@gmail.com](mailto:pushyanth2008@gmail.com).
-- **Live IST clock** in the footer, calibrated to Bangalore (UTC+5:30).
-- **Interactive Prism Grid background** — a tilted field of prismatic cells that light under your pointer (or during touch drags), alive in both universes with per-mode palettes.
-- **Lightswind docks** — macOS-style magnifying dock on desktop, 44px static tap targets on touch, keyboard navigation with focus tooltips, and a visual-viewport lift so the dock never hides behind collapsing mobile URL bars.
-- **Content protection notice** — a client-side deterrence banner for copycats and an intentional DevTools greeting.
-- **Accessibility** — full `prefers-reduced-motion` compliance, semantic HTML, focus-visible rings, and a `noscript` fallback that keeps all reveals visible.
+- Flip the portrait, switch themes, and open all six projects to collect discoveries in the awards section. Look for Rover’s costume next to each project.
+- Open Lemniscate, One Shot: Vector Recall, Riftbound: Crownfall, JalSetu, Archmage, or Dungeoncore Necromancer for a short case study. Press the left or right arrow key on a project button to browse. Each project has live and source links.
+- Select a tool for an example of where it was used. Browse awards with a mouse, touch or keyboard. Hack Club Haven links to One Shot, and certificates with attached files open the original PDFs.
+- View the résumé as a PDF or readable HTML. The download serves the original supplied document.
+- Prepare a Gmail draft from the contact form. Visitors review and send it themselves in Gmail.
+
+## Updating the content
+
+Edit `src/lib/portfolio.ts` for the profile, project links and copy, and awards shared by both themes. Project art lives in `public/art/projects/`. Run `node scripts/project-art.mjs` from the repository root with dependencies installed to regenerate the illustrations. The site uses the checked-in WebP files at build time.
+
+For an award with a document, add a PDF and matching WebP preview to `public/art/certs/` and use `documentFiles` in its entry. Otherwise the viewer renders the award details. The résumé source is `public/Pushyanth_Reddy_Resume.pdf`. When replacing it, run `node scripts/generate_resume_pdf.mjs` to sync the alias, update the HTML transcription and refresh the SHA-256 assertion in the portfolio test.
 
 ## Tech stack
 
@@ -62,7 +51,7 @@ Both surfaces follow the exact same section flow — about → hero/marquee → 
 | **Styling** | [Tailwind CSS 4](https://tailwindcss.com) (CSS-first) + hand-written CSS (`globals` / `student` / `dev` / `fold`) |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs) — mode, fold orchestration, dialogs |
 | **Motion** | [Motion](https://motion.dev) (framer-motion) + CSS keyframes |
-| **Visual components** | [Originkit](https://originkit.com) — Prism Grid, Hover Image Reveal, Liquid Grid, DotMatrix (WebGL), SVG Particles, Glass Icon, Text Morph |
+| **Visual components** | [Originkit](https://originkit.com) — Prism Grid, DotMatrix (WebGL), SVG Particles, Glass Icon, Text Morph |
 | **Navigation** | [Lightswind](https://lightswind.com) Dock + `use-visual-lift` viewport hook |
 | **UX chrome** | [shadcn/ui](https://ui.shadcn.com) patterns, [sonner](https://sonner.emilkowal.ski) toasts, [Lucide](https://lucide.dev) icons |
 | **Typography** | Fraunces · Epilogue · Space Mono (via `next/font`) |
@@ -88,6 +77,7 @@ Both surfaces follow the exact same section flow — about → hero/marquee → 
 │   │   ├── globals.css             # design tokens + base styles
 │   │   ├── student.css             # student-universe sticker-notebook skin
 │   │   ├── dev.css                 # dev-universe terminal skin
+│   │   ├── portfolio.css           # shared layout and theme overrides
 │   │   ├── fold.css                # the Infinity Fold transition
 │   ├── components/
 │   │   ├── site/                   # student universe: about, work, tech, beliefs,
@@ -120,6 +110,8 @@ Other scripts:
 
 | Command | What it does |
 | :--- | :--- |
+| `bun run test` | Content, assets, discoveries and mode checks |
+| `bun run typecheck` | TypeScript checks |
 | `bun run lint` | ESLint over the whole project |
 | `bun run build` | Static export → self-contained site in `out/` |
 | `bun run start` | Preview the export locally (`npx serve out`) |
@@ -148,7 +140,10 @@ Add a `CNAME` file with your domain to `public/`, point your DNS at GitHub Pages
 
 ## Credits
 
-- **[Originkit](https://originkit.com)** — the visual component library behind the magic: Prism Grid (page background), Hover Image Reveal (certificates), Liquid Grid, DotMatrix, SVG Particles, Glass Icon, and Text Morph.
+- [Aceternity UI](https://ui.aceternity.com/components/card-spotlight) inspired the pointer spotlight and [3D card](https://ui.aceternity.com/components/3d-card-effect) tilt. The implementation uses local CSS and Motion.
+- Portfolio references from [Awwwards](https://www.awwwards.com/websites/portfolio/) and [Dribbble](https://dribbble.com/tags/portfolio) informed the typography and illustrated project index. The editorial and design passes drew on [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), [Impeccable](https://github.com/pbakaus/impeccable), and [Humanizer](https://github.com/blader/humanizer).
+
+- **[Originkit](https://originkit.com)** — Prism Grid, DotMatrix, Data Pixel Arc, Glass Icon and Text Morph.
 - **[Lightswind](https://lightswind.com)** — the magnifying Dock pattern, hardened here with a visual-viewport lift hook for mobile browsers.
 - **[shadcn/ui](https://ui.shadcn.com)** — dialog/toast primitives and component conventions.
 

@@ -37,9 +37,9 @@ import { toggleModeFromEvent } from "@/lib/store";
 const SECTIONS: { id: string; label: string; sec: SectionKey }[] = [
   { id: "about", label: "the human", sec: "about" },
   { id: "work", label: "shipped work", sec: "work" },
-  { id: "stack", label: "the arsenal", sec: "stack" },
-  { id: "beliefs", label: "the laws", sec: "laws" },
-  { id: "certs", label: "the paper trail", sec: "certs" },
+  { id: "stack", label: "my toolbox", sec: "stack" },
+  { id: "beliefs", label: "margin notes", sec: "laws" },
+  { id: "certs", label: "certificates & awards", sec: "certs" },
   { id: "connect", label: "let's chat!", sec: "connect" },
 ];
 
@@ -80,7 +80,7 @@ export function StudentDock() {
           onClick: () => {
             const el = document.getElementById(s.id);
             if (el) {
-              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              el.scrollIntoView({ behavior: "auto", block: "start" });
               history.pushState(null, "", `#${s.id}`);
             }
           },

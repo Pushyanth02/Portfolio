@@ -191,7 +191,7 @@ export default function PrismGrid({
         };
     }, [measure]);
 
-    // Responsive caps: the effective cell grows so the DOM never exceeds
+    // Responsive caps: the effective cell grows so the grid never exceeds
     // maxCols × maxRows cells, whatever the container size. Narrow (mobile)
     // containers simply keep the base box size, so cells are naturally
     // bigger and fewer on small screens.
@@ -296,33 +296,12 @@ export default function PrismGrid({
     const border =
         borderWidth > 0 ? `${borderWidth}px solid ${borderColor}` : undefined;
 
-    // Static grid skeleton — rebuilt only when geometry changes.
-    const boxes = useMemo(() => {
-        return Array.from({ length: rows }, (_, i) => (
-            <div
-                key={`row-${i}`}
-                style={{
-                    display: "flex",
-                    borderLeft: border,
-                    borderBottom: i === rows - 1 ? border : undefined,
-                }}
-            >
-                {Array.from({ length: cols }, (_, j) => (
-                    <div
-                        key={`col-${j}`}
-                        style={{
-                            width: `${effectiveBoxSize}px`,
-                            height: `${effectiveBoxSize}px`,
-                            flexShrink: 0,
-                            boxSizing: "border-box",
-                            borderRight: border,
-                            borderTop: border,
-                        }}
-                    />
-                ))}
-            </div>
-        ));
-    }, [rows, cols, effectiveBoxSize, border]);
+    // Only the cells under the pointer and their fading trail need DOM nodes.
+    const gridLines = borderWidth > 0
+        ? ["right", "bottom"].map(direction =>
+            `linear-gradient(to ${direction}, ${borderColor} ${borderWidth}px, transparent ${borderWidth}px)`
+        ).join(", ")
+        : "none";
 
     const cellStyle = (cell: Cell): CSSProperties => ({
         position: "absolute",
@@ -387,7 +366,15 @@ export default function PrismGrid({
                             zIndex: 0,
                         }}
                     >
-                        {boxes}
+                        <div style={{
+                            position: "absolute",
+                            inset: 0,
+                            pointerEvents: "none",
+                            backgroundImage: gridLines,
+                            backgroundSize: `${effectiveBoxSize}px ${effectiveBoxSize}px`,
+                            borderRight: border,
+                            borderBottom: border,
+                        }} />
                         {PREFERS_REDUCED_MOTION
                             ? fading.map((cell) => (
                                   <div key={cell.id} style={cellStyle(cell)} />

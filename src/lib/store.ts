@@ -1,5 +1,11 @@
+import { useDiscoveries } from "./discoveries";
 import { create } from "zustand";
-import { applyMode, normalizeMode, readStoredMode, type PortfolioMode } from "./mode";
+import {
+  applyMode,
+  normalizeMode,
+  readStoredMode,
+  type PortfolioMode,
+} from "./mode";
 import { notifyWarpBegin, notifyWarpEnd } from "@/components/site/lazy-mount";
 
 /**
@@ -41,7 +47,10 @@ type PortfolioStore = {
   hydrated: boolean;
   hydrate: () => void;
   fold: FoldState;
-  beginFold: (target: PortfolioMode, origin: { x: number; y: number } | null) => void;
+  beginFold: (
+    target: PortfolioMode,
+    origin: { x: number; y: number } | null,
+  ) => void;
   resumeOpen: boolean;
   resumeEverOpened: boolean;
   openResume: () => void;
@@ -77,6 +86,7 @@ export const usePortfolioStore = create<PortfolioStore>()((set, get) => ({
     // Boot into the persisted / hash-addressed universe without folding.
     // applyMode always runs so <html.dev>, localStorage and the URL hash
     // stay in sync whichever branch booted the mode.
+    useDiscoveries.getState().restore();
     const stored = readStoredMode();
     if (stored !== get().mode) set({ mode: stored });
     applyMode(stored);
@@ -96,14 +106,59 @@ export const usePortfolioStore = create<PortfolioStore>()((set, get) => ({
     const { fold, mode } = get();
     if (fold.active || target === mode) return;
     clearFoldTimers();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
-    const finish = () =>
+    // Pick the section under the upper third, before the old tree unmounts.
+    const focusY = window.innerHeight * 0.33;
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("main section[id]"),
+    );
+    const current = sections
+      .filter((el) => el.getBoundingClientRect().top <= focusY)
+      .pop();
+    const project =
+      current?.id === "work"
+        ? document.querySelector<HTMLElement>(".project[data-open=true]")
+        : null;
+    const projectBox = project?.getBoundingClientRect();
+    const anchor =
+      projectBox && projectBox.bottom > 100 && projectBox.top < innerHeight - 90
+        ? project
+        : null;
+    const rect = current?.getBoundingClientRect();
+    const fraction = rect
+      ? Math.max(0, Math.min(1, (focusY - rect.top) / rect.height))
+      : 0;
+    const atStart = window.scrollY < 20;
+    const restorePosition = () => {
+      const next = document.getElementById(
+        current?.id === "hero" ? "about" : (current?.id ?? "about"),
+      );
+      if (!next) return;
+      const selected = anchor && document.getElementById(anchor.id);
+      if (selected && projectBox) {
+        const delta = selected.getBoundingClientRect().top - projectBox.top;
+        window.scrollBy({ top: delta, behavior: "instant" });
+        return;
+      }
+      const bounds = next.getBoundingClientRect();
+      const top = atStart
+        ? 0
+        : window.scrollY + bounds.top + fraction * bounds.height - focusY;
+      window.scrollTo({ top, behavior: "instant" });
+    };
+    const finish = () => {
       set({ fold: { ...IDLE_FOLD, target } });
+      // The entry transform and any font reflow have settled by this frame.
+      requestAnimationFrame(restorePosition);
+    };
     const swap = () => {
       set({ mode: target });
       applyMode(target);
-      window.scrollTo({ top: 0, behavior: "auto" });
+      useDiscoveries.getState().remember("fold");
+      requestAnimationFrame(restorePosition);
     };
 
     set({ fold: { active: true, target, origin, stage: "open" } });
@@ -113,7 +168,10 @@ export const usePortfolioStore = create<PortfolioStore>()((set, get) => ({
       notifyWarpBegin();
       foldTimers = [
         window.setTimeout(swap, 140),
-        window.setTimeout(() => set({ fold: { ...get().fold, stage: "close" } }), 240),
+        window.setTimeout(
+          () => set({ fold: { ...get().fold, stage: "close" } }),
+          240,
+        ),
         window.setTimeout(() => {
           finish();
           notifyWarpEnd();
@@ -133,7 +191,10 @@ export const usePortfolioStore = create<PortfolioStore>()((set, get) => ({
     foldTimers = [
       window.setTimeout(() => notifyWarpBegin(), 480),
       window.setTimeout(swap, 780),
-      window.setTimeout(() => set({ fold: { ...get().fold, stage: "close" } }), 1040),
+      window.setTimeout(
+        () => set({ fold: { ...get().fold, stage: "close" } }),
+        1040,
+      ),
       window.setTimeout(() => {
         finish();
         notifyWarpEnd();
@@ -155,5 +216,8 @@ export const usePortfolioStore = create<PortfolioStore>()((set, get) => ({
 /** Toggle helper — derives the fold target from the current mode. */
 export function toggleModeFromEvent(e?: React.MouseEvent) {
   const { mode, beginFold } = usePortfolioStore.getState();
-  beginFold(mode === "student" ? "dev" : "student", e ? { x: e.clientX, y: e.clientY } : null);
+  beginFold(
+    mode === "student" ? "dev" : "student",
+    e ? { x: e.clientX, y: e.clientY } : null,
+  );
 }

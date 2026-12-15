@@ -77,14 +77,21 @@ export function LazyMount({
     const node = nodeRef.current;
     if (!node) return;
 
+    // These mounts contain decorative WebGL and canvas effects only.
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let intersecting = false;
+    const sync = () => setNear(intersecting && !motion.matches);
+    motion.addEventListener("change", sync);
     const io = new IntersectionObserver(
       (entries) => {
         for (const en of entries) {
           if (en.isIntersecting) {
-            setNear(true);
+            intersecting = true;
+            sync();
           } else if (en.intersectionRatio === 0) {
             // fully outside even the generous far margin → unmount the field
-            setNear(false);
+            intersecting = false;
+            sync();
           }
         }
       },
@@ -93,7 +100,7 @@ export function LazyMount({
     );
 
     io.observe(node);
-    return () => io.disconnect();
+    return () => { io.disconnect(); motion.removeEventListener("change", sync); };
   }, []);
 
   // First mount waits out the delay so it never lands mid-first-paint.

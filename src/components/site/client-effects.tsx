@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * ClientEffects — wires up the scroll/pointer-driven animations that are
- * tied to stable CSS selectors (`.reveal`, `.lm`, `.tilt`,
- * `#progress`, `.impact b[data-num]`). One observer per concern, all cleaned
+ * tied to stable CSS selectors (`.reveal`, `.lm`,
+ * `#progress`). One observer per concern, all cleaned
  * up on unmount. Respects prefers-reduced-motion throughout.
  *
  * Rendered once near the top of the page (after the header). Renders the
@@ -15,8 +15,6 @@ export function ClientEffects() {
   const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     // --- scroll reveals (.reveal + .lm) ---
     const revealIO = new IntersectionObserver(
       (entries) => {
@@ -27,9 +25,11 @@ export function ClientEffects() {
           }
         });
       },
-      { threshold: 0.18, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.18, rootMargin: "0px 0px -6% 0px" },
     );
-    document.querySelectorAll(".reveal, .lm:not(.in)").forEach((el) => revealIO.observe(el));
+    document
+      .querySelectorAll(".reveal, .lm:not(.in)")
+      .forEach((el) => revealIO.observe(el));
 
     // --- MutationObserver: pick up .reveal elements injected by
     //     next/dynamic (ssr: false) after ClientEffects mounted (e.g. Tech,
@@ -41,7 +41,9 @@ export function ClientEffects() {
         for (const node of m.addedNodes) {
           if (!(node instanceof HTMLElement)) continue;
           if (node.matches(".reveal, .lm:not(.in)")) revealIO.observe(node);
-          node.querySelectorAll?.(".reveal, .lm:not(.in)").forEach((el) => revealIO.observe(el));
+          node
+            .querySelectorAll?.(".reveal, .lm:not(.in)")
+            .forEach((el) => revealIO.observe(el));
         }
       }
     });
@@ -65,95 +67,12 @@ export function ClientEffects() {
     window.addEventListener("scroll", updProg, { passive: true });
     window.addEventListener("resize", updProg, { passive: true });
 
-    // --- count-up stats (.impact b[data-num]) ---
-    const numIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          const el = en.target as HTMLElement;
-          numIO.unobserve(el);
-          const target = parseInt(el.dataset.num ?? "0", 10);
-          const suf = el.dataset.suffix ?? "";
-          if (reduced) {
-            el.textContent = target + suf;
-            return;
-          }
-          const t0 = performance.now();
-          const step = (now: number) => {
-            const p = Math.min(1, (now - t0) / 1300);
-            const e = 1 - Math.pow(1 - p, 3);
-            el.textContent = Math.round(target * e) + suf;
-            if (p < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        });
-      },
-      { threshold: 0.6 }
-    );
-    document.querySelectorAll<HTMLElement>(".impact b[data-num]").forEach((el) => numIO.observe(el));
-
-    // --- 3D tilt cards (.tilt) - rAF throttled & cached bounding rect ---
-    const tiltEls = Array.from(document.querySelectorAll<HTMLElement>(".tilt"));
-    const tiltCleanups: (() => void)[] = [];
-    if (!reduced) {
-      tiltEls.forEach((el) => {
-        let rect: DOMRect | null = null;
-        let tiltRaf = 0;
-        let latestEvent: MouseEvent | null = null;
-
-        const enter = () => {
-          rect = el.getBoundingClientRect();
-        };
-
-        const renderTilt = () => {
-          tiltRaf = 0;
-          if (!latestEvent || !rect) return;
-          const px = (latestEvent.clientX - rect.left) / rect.width - 0.5;
-          const py = (latestEvent.clientY - rect.top) / rect.height - 0.5;
-          el.style.setProperty("--ry", `${(px * 6).toFixed(2)}deg`);
-          el.style.setProperty("--rx", `${(-py * 5).toFixed(2)}deg`);
-        };
-
-        const move = (e: MouseEvent) => {
-          latestEvent = e;
-          if (!rect) rect = el.getBoundingClientRect();
-          if (!tiltRaf) {
-            tiltRaf = requestAnimationFrame(renderTilt);
-          }
-        };
-
-        const leave = () => {
-          latestEvent = null;
-          rect = null;
-          if (tiltRaf) {
-            cancelAnimationFrame(tiltRaf);
-            tiltRaf = 0;
-          }
-          el.style.setProperty("--rx", "0deg");
-          el.style.setProperty("--ry", "0deg");
-        };
-
-        el.addEventListener("mouseenter", enter, { passive: true });
-        el.addEventListener("mousemove", move, { passive: true });
-        el.addEventListener("mouseleave", leave, { passive: true });
-
-        tiltCleanups.push(() => {
-          el.removeEventListener("mouseenter", enter);
-          el.removeEventListener("mousemove", move);
-          el.removeEventListener("mouseleave", leave);
-          if (tiltRaf) cancelAnimationFrame(tiltRaf);
-        });
-      });
-    }
-
     return () => {
       revealIO.disconnect();
       domMutations.disconnect();
-      numIO.disconnect();
       if (progRaf) cancelAnimationFrame(progRaf);
       window.removeEventListener("scroll", updProg);
       window.removeEventListener("resize", updProg);
-      tiltCleanups.forEach((cleanup) => cleanup());
     };
   }, []);
 
@@ -161,7 +80,9 @@ export function ClientEffects() {
     <>
       <div className="noise" aria-hidden="true" />
       <div id="progress" ref={progressRef} aria-hidden="true" />
-      <a className="skip" href="#work">skip to work</a>
+      <a className="skip" href="#work">
+        skip to work
+      </a>
     </>
   );
 }

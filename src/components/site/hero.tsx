@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Clock } from "./clock";
 import { assetUrl } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ export function Hero() {
           <span className="dot" aria-hidden="true" /> infinity • UTC +5:30 •{" "}
           <Clock /> IST
         </div>
-        <img
+        <Image
           className="hero-doodle"
           src={assetUrl("/art/doodle.webp")}
           alt="Doodle of a friendly infinity symbol wearing a graduation cap and holding a laptop"

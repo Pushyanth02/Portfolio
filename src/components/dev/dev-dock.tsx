@@ -27,7 +27,7 @@ const SECTIONS: { id: string; label: string; sec: SectionKey }[] = [
   { id: "about", label: "about", sec: "about" },
   { id: "work", label: "work", sec: "work" },
   { id: "stack", label: "stack", sec: "stack" },
-  { id: "beliefs", label: "laws", sec: "laws" },
+  { id: "beliefs", label: "notes", sec: "laws" },
   { id: "certs", label: "certs", sec: "certs" },
   { id: "connect", label: "connect", sec: "connect" },
 ];
@@ -68,7 +68,7 @@ export function DevDock() {
           onClick: () => {
             const el = document.getElementById(s.id);
             if (el) {
-              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              el.scrollIntoView({ behavior: "auto", block: "start" });
               history.pushState(null, "", `#${s.id}`);
             }
           },

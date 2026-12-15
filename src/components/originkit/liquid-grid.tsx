@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 
-function parseColor(color: any): [number, number, number] {
+function parseColor(color: unknown): [number, number, number] {
     const s = String(color || "").trim();
     const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
     if (m) return [+m[1], +m[2], +m[3]];
@@ -13,8 +13,8 @@ function parseColor(color: any): [number, number, number] {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function clamp(n: any, min: number, max: number, fallback: number) {
-    const v = typeof n === "number" ? n : parseFloat(n);
+function clamp(n: number | undefined, min: number, max: number, fallback: number) {
+    const v = typeof n === "number" ? n : parseFloat(String(n));
     if (!Number.isFinite(v)) return fallback;
     return Math.min(max, Math.max(min, v));
 }
@@ -41,7 +41,7 @@ const WAVE_C = Math.SQRT1_2;
 const MUR_K = (WAVE_C - 1) / (WAVE_C + 1);
 const ABSORB_MAX = 0.6;
 
-function settingsFor(p: any) {
+function settingsFor(p: LiquidGridProps) {
     const weight = clamp(p?.lineWidth, 1, 10, DEFAULTS.lineWidth);
     return {
         mode: p?.mode === "dots" ? "dots" : "lines",
@@ -73,13 +73,13 @@ interface LiquidGridProps {
     style?: React.CSSProperties;
 }
 
-function __OriginkitBase_LiquidGrid(props: LiquidGridProps) {
+function OriginkitBaseLiquidGrid(props: LiquidGridProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const propsRef = useRef(props);
-    propsRef.current = props;
+    useEffect(() => { propsRef.current = props; }, [props]);
     const repaintRef = useRef<(() => void) | null>(null);
     const propKey = JSON.stringify(
-        Object.keys(DEFAULTS).map((k) => (props as any)?.[k])
+        Object.keys(DEFAULTS).map((k) => props[k as keyof typeof DEFAULTS])
     );
 
     useEffect(() => {
@@ -273,7 +273,7 @@ function __OriginkitBase_LiquidGrid(props: LiquidGridProps) {
 
         const TAU = Math.PI * 2;
 
-        function drawFrame(S: any) {
+        function drawFrame(S: ReturnType<typeof settingsFor>) {
             const { W, H } = rip;
             if (!W || !H) return;
             ctx.clearRect(0, 0, W, H);
@@ -494,5 +494,5 @@ const __originkitPresetProps = {
 };
 
 export default function LiquidGrid(props: Record<string, unknown>) {
-  return <__OriginkitBase_LiquidGrid {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
+  return <OriginkitBaseLiquidGrid {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
 }

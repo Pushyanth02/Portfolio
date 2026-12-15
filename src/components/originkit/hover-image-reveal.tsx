@@ -13,6 +13,7 @@
 //   tapping outside the rows); mouse/pen behavior is untouched.
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, type CSSProperties } from "react";
 import {
   motion,
@@ -291,12 +292,10 @@ export default function HoverImageReveal({
               }}
             >
               {src ? (
-                <img
+                <Image fill
                   src={src}
                   alt={item.image?.alt || item.text || ""}
                   style={{
-                    width: "100%",
-                    height: "100%",
                     objectFit: imageFit,
                     objectPosition: "center",
                     display: "block",

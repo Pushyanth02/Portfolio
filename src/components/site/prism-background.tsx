@@ -7,9 +7,7 @@ import { usePortfolioStore } from "@/lib/store";
  * PrismBackground — the Originkit "Prism Grid" mounted as the living
  * background of the page, in BOTH universes.
  *
- * The Originkit component is integrated exactly as provided — one
- * instance, unmodified, rendered straight from
- * `@/components/originkit/prism-grid` with its documented props. This
+ * The grid paints its static lines with CSS. This
  * wrapper only positions it (a fixed, full-viewport layer behind all
  * content — see `.prism-field` in globals.css) and hands it the
  * per-universe palette:

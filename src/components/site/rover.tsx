@@ -1,5 +1,8 @@
 "use client";
 
+import { useDiscoveries } from "@/lib/discoveries";
+import { projects } from "@/lib/portfolio";
+import { usePortfolioStore } from "@/lib/store";
 import { useEffect, useRef } from "react";
 
 /**
@@ -74,6 +77,9 @@ const BUBBLES = [
 ];
 
 export function Rover() {
+  const active = useDiscoveries(s=>s.active);
+  const hat = projects.find(p=>p.id===active)?.hat;
+  const dev = usePortfolioStore(s=>s.mode==="dev");
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -135,7 +141,7 @@ export function Rover() {
             cn.includes("dock")
           )
             continue;
-          if (TEXT_TAGS.has(el.tagName)) return true;
+          if (el.closest("button, a, summary, .project, .award-preview") || TEXT_TAGS.has(el.tagName)) return true;
         }
       }
       return false;
@@ -463,7 +469,10 @@ export function Rover() {
       // tiny speech bubble with a greeting
       const b = document.createElement("span");
       b.className = "bub";
-      b.textContent = BUBBLES[Math.floor(Math.random() * BUBBLES.length)];
+      const project = projects.find(p=>p.id===useDiscoveries.getState().active);
+      b.textContent = project ? ({
+        glasses:"One more page?",visor:"Catch!",crown:"Three shards left.",rain:"Mind the puddle!",wizard:"Pick a spell!",ghost:"Boo!"
+      })[project.hat] : BUBBLES[Math.floor(Math.random() * BUBBLES.length)];
       b.style.left = `${cx}px`;
       b.style.top = `${cy}px`;
       document.body.appendChild(b);
@@ -503,7 +512,10 @@ export function Rover() {
 
   return (
     <div id="rover" ref={ref} aria-hidden="true" title="∞ — click me">
-      <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round">
+      {hat && <span className="rover-hat">{({glasses:"◉◉",visor:"▰",crown:"♛",rain:"☂",wizard:"▲",ghost:"☾"})[hat]}</span>}
+      {dev ? <svg viewBox="0 0 16 10" shapeRendering="crispEdges" fill="var(--dv-green)">
+        <path d="M1 3h2V1h3v2H3v4h3v2H3V7H1zM6 3h2v2H6zM8 5h2v2H8zM6 5h2v2H6zM8 3h2v2H8zM10 1h3v2h2v4h-2v2h-3V7h3V3h-3z"/>
+      </svg> : <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round">
         <defs>
           <linearGradient id="rgrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#E8603C" />
@@ -515,7 +527,7 @@ export function Rover() {
           stroke="url(#rgrad)"
           strokeWidth="2.6"
         />
-      </svg>
+      </svg>}
     </div>
   );
 }

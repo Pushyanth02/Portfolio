@@ -29,6 +29,7 @@ const AUTHORIZED_HOSTS = ["pushyanth02.github.io", "localhost", "127.0.0.1"];
 const AUTHORIZED_HOST_SUFFIXES = [".space-z.ai"];
 
 const isAuthorizedHost = (hostname: string) =>
+  hostname === process.env.NEXT_PUBLIC_PREVIEW_HOST ||
   AUTHORIZED_HOSTS.includes(hostname) ||
   AUTHORIZED_HOST_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
 
@@ -37,7 +38,6 @@ export function ContentProtection() {
 
   useEffect(() => {
     // --- lazy-import sonner toast (keeps this module lean) ---
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     let notify = (_msg: string) => {};
     import("sonner").then(({ toast }) => {
       notify = (message: string) => {

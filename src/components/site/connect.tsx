@@ -1,5 +1,6 @@
 "use client";
 
+import { profile } from "@/lib/portfolio";
 import { memo, useEffect, useRef } from "react";
 import { usePortfolioStore } from "@/lib/store";
 import { Icon, type IconName } from "./icons";
@@ -33,8 +34,8 @@ export const CHANNELS: Channel[] = [
     key: "email",
     icon: "mail",
     label: "Email",
-    handle: "pushyanth2008@gmail.com",
-    action: "send a message",
+    handle: profile.email,
+    action: "write a note",
     form: true,
   },
   {
@@ -43,7 +44,7 @@ export const CHANNELS: Channel[] = [
     label: "GitHub",
     handle: "Pushyanth02",
     action: "open profile",
-    href: "https://github.com/Pushyanth02",
+    href: profile.github,
   },
   {
     key: "linkedin",
@@ -97,8 +98,7 @@ export const Connect = memo(function Connect() {
             </span>
           </h2>
           <p className="connect-intro reveal">
-            Got a project, a problem, or a beautifully weird idea? Pick a
-            line, or send a note straight through the form — I&apos;ll answer.
+            {profile.invitation}
           </p>
         </div>
 
@@ -112,7 +112,6 @@ export const Connect = memo(function Connect() {
                 key={c.key}
                 type="button"
                 className="ccard"
-                aria-label="Open the message form to send an email"
                 onClick={openContact}
               >
                 <span className="ccard-ic">
@@ -135,7 +134,6 @@ export const Connect = memo(function Connect() {
                 href={c.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${c.label}: ${c.handle}`}
               >
                 <span className="ccard-ic">
                   <Icon name={c.icon} fill />
@@ -156,7 +154,7 @@ export const Connect = memo(function Connect() {
           className="cta-note reveal"
           style={{ "--d": ".25s" } as React.CSSProperties}
         >
-          Replies usually ship faster than features.
+          The email form opens a draft in Gmail.
         </p>
       </div>
     </section>

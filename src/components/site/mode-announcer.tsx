@@ -18,7 +18,7 @@ export function ModeAnnouncer() {
     // so screen readers don't read "Switched to student mode" on load.
     const timer = window.setTimeout(() => {
       setMessage(
-        `Switched to ${mode === "dev" ? "developer" : "student"} mode`
+        `Switched to ${mode === "dev" ? "developer" : "notebook"} mode`
       );
     }, 1800); // after the fold animation completes (~1.66s)
     return () => window.clearTimeout(timer);
