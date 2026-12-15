@@ -46,8 +46,8 @@ const LABELS: Record<SectionKey, string> = {
   about: "about",
   work: "work",
   stack: "stack",
-  laws: "laws",
-  certs: "certs",
+  laws: "notes",
+  certs: "awards",
   connect: "connect",
 };
 

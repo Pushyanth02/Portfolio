@@ -1,8 +1,12 @@
+import dynamic from "next/dynamic";
 import { memo } from "react";
-import DotMatrix from "@/components/originkit/dotmatrix";
 import { BELIEFS } from "@/components/site/beliefs";
 import { SectionBadge } from "@/components/site/section-icons";
 import { LazyMount } from "@/components/site/lazy-mount";
+
+const DotMatrix = dynamic(() => import("@/components/originkit/dotmatrix"), {
+  ssr: false,
+});
 
 /**
  * DevLaws — the 3 engineering laws, rendered as the dark band the
@@ -37,10 +41,10 @@ export const DevLaws = memo(function DevLaws() {
           <div>
             <SectionBadge id="laws" />
           </div>
-          <p className="kicker">$ cat core.config.ts</p>
+          <p className="kicker">$ cat notes.md</p>
           <h2 className="h2">
             <span className="lm">
-              <span className="lm-in">3 laws compiled into every build.</span>
+              <span className="lm-in">Engineering notes.</span>
             </span>
           </h2>
         </header>
@@ -51,7 +55,6 @@ export const DevLaws = memo(function DevLaws() {
               className="law reveal"
               key={b.no}
               style={{ "--d": `${0.08 + i * 0.09}s` } as React.CSSProperties}
-              tabIndex={0}
             >
               <span className="law-rule" aria-hidden="true" />
               <div className="law-head">
@@ -60,9 +63,6 @@ export const DevLaws = memo(function DevLaws() {
               </div>
               <h3 className="law-title">{b.title}</h3>
               <p className="law-body">{b.body}</p>
-              <span className="law-more" aria-hidden="true">
-                hold to expand ─╮
-              </span>
             </li>
           ))}
         </ol>

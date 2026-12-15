@@ -1,13 +1,13 @@
 // Originkit preset `base` — props baked into the default export.
 "use client"
 
-import { useId, useMemo } from "react"
+import { useId } from "react"
 
 // Map Framer Transition `ease` value to a CSS animation-timing-function.
 // Framer accepts string presets ("linear", "easeIn", "easeOut", "easeInOut",
 // "circIn"…) or a 4-number cubic-bezier array. Anything else falls back to
 // ease-in-out so the animation stays smooth.
-function mapEaseToCSS(ease: any): string {
+function mapEaseToCSS(ease: unknown): string {
     if (Array.isArray(ease) && ease.length === 4) {
         return `cubic-bezier(${ease.join(",")})`
     }
@@ -43,9 +43,15 @@ function mapEaseToCSS(ease: any): string {
  * @framerIntrinsicWidth 800
  * @framerIntrinsicHeight 240
  */
-function __OriginkitBase_TextMorph(props: any) {
-    props = { ...COMPONENT_DEFAULTS, ...props }
-    const { words, color, font, transition, tag } = props
+type MorphProps = {
+    words?:string
+    tag?: "div" | "span"
+    font?: React.CSSProperties
+    transition?: Partial<typeof COMPONENT_DEFAULTS.transition>
+    color?: string
+}
+function OriginkitBaseTextMorph(props: MorphProps) {
+    const { words, color, font, transition, tag } = { ...COMPONENT_DEFAULTS, ...props }
 
     // duration = time one word morphs into the next.
     // delay    = how long a word stays fully visible before its morph starts.
@@ -54,16 +60,9 @@ function __OriginkitBase_TextMorph(props: any) {
     const easeCurve: string = transition?.ease ?? "easeInOut"
     const easeCSS = mapEaseToCSS(easeCurve)
 
-    const Tag = (tag ?? "div") as any
+    const Tag = tag ?? "div"
 
-    const wordList = useMemo<string[]>(
-        () =>
-            (words as string)
-                .split(/\r?\n|,/)
-                .map((w) => w.trim())
-                .filter(Boolean),
-        [words]
-    )
+    const wordList = words.split(/\r?\n|,/).map(w=>w.trim()).filter(Boolean)
 
     const rawId = useId()
     const safeId = rawId.replace(/[:]/g, "")
@@ -106,8 +105,8 @@ function __OriginkitBase_TextMorph(props: any) {
 }
 `
 
-    const typeface = font ?? {}
-    const textAlign: string = (typeface as any)?.textAlign ?? "center"
+    const typeface: React.CSSProperties = font ?? {}
+    const textAlign = typeface.textAlign ?? "center"
     const fontStyle = Object.fromEntries(
         Object.entries(typeface).filter(([k]) => k !== "textAlign")
     )
@@ -170,7 +169,7 @@ function __OriginkitBase_TextMorph(props: any) {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    textAlign: textAlign as any,
+                    textAlign,
                     ...fontStyle,
                 }}
             >
@@ -240,8 +239,8 @@ const COMPONENT_DEFAULTS = {
         lineHeight: "1.2em",
         letterSpacing: "0em",
         textAlign: "center",
-    } as any,
-    tag: "div",
+    } as React.CSSProperties,
+    tag: "div" as const,
 }
 
 const __originkitPresetProps = {
@@ -268,6 +267,6 @@ const __originkitPresetProps = {
   }
 };
 
-export default function TextMorph(props: Record<string, unknown>) {
-  return <__OriginkitBase_TextMorph {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
+export default function TextMorph(props: MorphProps) {
+  return <OriginkitBaseTextMorph {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
 }

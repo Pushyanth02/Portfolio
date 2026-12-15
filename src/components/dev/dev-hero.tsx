@@ -1,10 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Clock } from "@/components/site/clock";
 import TextMorph from "@/components/originkit/text-morph";
-import LiquidGlassCluster from "@/components/originkit/glass-icon";
-import DataPixelArc from "@/components/originkit/data-pixel-arc";
 import { LazyMount } from "@/components/site/lazy-mount";
+
+const LiquidGlassCluster = dynamic(
+  () => import("@/components/originkit/glass-icon"),
+  { ssr: false },
+);
+const DataPixelArc = dynamic(
+  () => import("@/components/originkit/data-pixel-arc"),
+  { ssr: false },
+);
 
 /**
  * DevHero — developer-mode intro. A full-bleed Originkit Data Pixel Arc
@@ -15,15 +23,19 @@ import { LazyMount } from "@/components/site/lazy-mount";
  */
 export function DevHero() {
   return (
-    <section className="sec dv-hero" aria-label="Intro — developer mode" id="hero">
+    <section
+      className="sec dv-hero"
+      aria-label="Intro — developer mode"
+      id="hero"
+    >
       {/* Originkit — Data Pixel Arc (hover-reactive pixel mosaic),
           lazy-mounted so the warp reveal never stalls on canvas init */}
       <div className="dv-hero-bg" aria-hidden="true">
         <LazyMount>
           <DataPixelArc
             background="#0B0E11"
-            baseColor="#22FF00"
-            accentColor="#00FF7D"
+            baseColor="#7EE787"
+            accentColor="#57BD8B"
             highlight="#EAFFF0"
             density={84}
             dotSize={64}
@@ -39,26 +51,23 @@ export function DevHero() {
             <span className="dv-user">pushyanth</span>
             <span className="dv-at">@</span>
             <span className="dv-host">infinity</span>
-            <span className="dv-dim">:~$</span>{" "}
-            ./portfolio&nbsp;--mode=<span className="dv-str">developer</span>
+            <span className="dv-dim">:~$</span> ./portfolio&nbsp;--mode=
+            <span className="dv-str">developer</span>
           </p>
 
-          <p className="dv-hi">
-            i ship AI-assisted builds. every line audited, every outcome
-            reproducible.
-          </p>
+          <p className="dv-hi">My favorite development environment?</p>
 
           <p className="dv-thesis">
-            Build with <em>AI.</em> Ship with certainty.
+            An empty <em>browser tab.</em>
           </p>
 
           {/* Originkit — Text Morph (gooey word cycler) */}
           <div
             className="dv-morph reveal"
-            aria-label="Engineering values: deterministic, local-first, auditable, open-source"
+            aria-label="A library, an arena, a city map, a dungeon"
           >
             <TextMorph
-              words={"DETERMINISTIC\nLOCAL-FIRST\nAUDITABLE\nOPEN-SOURCE"}
+              words={"A LIBRARY\nAN ARENA\nA CITY MAP\nA DUNGEON"}
               color="var(--dv-coral)"
               font={{
                 fontFamily: "var(--mono)",
@@ -68,7 +77,12 @@ export function DevHero() {
                 letterSpacing: "0.03em",
                 textAlign: "center",
               }}
-              transition={{ type: "tween", duration: 0.9, delay: 1.25, ease: "easeInOut" }}
+              transition={{
+                type: "tween",
+                duration: 0.9,
+                delay: 1.25,
+                ease: "easeInOut",
+              }}
             />
           </div>
 
@@ -76,10 +90,8 @@ export function DevHero() {
             className="dv-hero-sub reveal"
             style={{ "--d": ".1s" } as React.CSSProperties}
           >
-            CS student building for the open web. Claude, Gemini and friends
-            are wired straight into my workflow: they speed things up, they
-            never get the final word. Everything ships deterministic,
-            self-hosted and auditable.
+            I keep coming back to the browser because I can send a friend a link
+            and watch them play the same day.
           </p>
 
           <div
@@ -87,7 +99,8 @@ export function DevHero() {
             style={{ "--d": ".2s" } as React.CSSProperties}
           >
             <span className="dv-pill">
-              <span className="dv-dot" aria-hidden="true" /> online
+              <span className="dv-dot" aria-hidden="true" /> available for
+              projects
             </span>
             <span className="dv-pill">
               bangalore · <Clock /> IST
@@ -104,7 +117,12 @@ export function DevHero() {
         >
           <LazyMount delay={260} className="dv-glass-mount">
             <LiquidGlassCluster
-              style={{ minWidth: 0, minHeight: 0, width: "100%", height: "100%" }}
+              style={{
+                minWidth: 0,
+                minHeight: 0,
+                width: "100%",
+                height: "100%",
+              }}
               background="#0b0e11"
               shape="Torus"
               size={56}

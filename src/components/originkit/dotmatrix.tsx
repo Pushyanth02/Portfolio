@@ -1,7 +1,7 @@
 // Originkit preset `base` — props baked into the default export.
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import {
     Renderer,
     Camera,
@@ -273,7 +273,7 @@ function deriveFontSettings(
 }
 
 function buildGlyphAtlas(
-    gl: any,
+    gl: Renderer["gl"],
     characters: string,
     fontFamily: string,
     fontWeight: string | number,
@@ -350,7 +350,7 @@ interface DottedBackgroundProps {
     fontSizePx?: number;
 }
 
-function __OriginkitBase_DottedBackground({
+function OriginkitBaseDottedBackground({
     frequency = 1,
     speed = 6,
     bgColor = "#000000",
@@ -372,8 +372,8 @@ function __OriginkitBase_DottedBackground({
         MAX_COLORS,
         Math.max(1, paletteColors.length)
     );
-    const palette = buildPaletteUniforms(paletteColors);
     const paletteKey = paletteColors.slice(0, MAX_COLORS).join("|");
+    const palette = useMemo(() => buildPaletteUniforms(paletteKey.split("|")), [paletteKey]);
 
     const effectiveCharacters = (() => {
         const raw = typeof characters === "string" ? characters : "";
@@ -386,20 +386,20 @@ function __OriginkitBase_DottedBackground({
     const effectivePlay = true;
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const perlinProgramRef = useRef<any>(null);
-    const dotProgramRef = useRef<any>(null);
-    const rendererRef = useRef<any>(null);
-    const cameraRef = useRef<any>(null);
-    const perlinMeshRef = useRef<any>(null);
-    const dotMeshRef = useRef<any>(null);
-    const renderTargetRef = useRef<any>(null);
-    const glRef = useRef<any>(null);
+    const perlinProgramRef = useRef<Program | null>(null);
+    const dotProgramRef = useRef<Program | null>(null);
+    const rendererRef = useRef<Renderer | null>(null);
+    const cameraRef = useRef<Camera | null>(null);
+    const perlinMeshRef = useRef<Mesh | null>(null);
+    const dotMeshRef = useRef<Mesh | null>(null);
+    const renderTargetRef = useRef<OglRenderTarget | null>(null);
+    const glRef = useRef<Renderer["gl"] | null>(null);
     const rafIdRef = useRef<number | null>(null);
     const lastTimeRef = useRef(0);
     const isPlayingRef = useRef(effectivePlay);
-    const glyphTextureRef = useRef<any>(null);
-    const glyphGridRef = useRef<any>(null);
-    const dummyGlyphTextureRef = useRef<any>(null);
+    const glyphTextureRef = useRef<Texture | null>(null);
+    const glyphGridRef = useRef<{cols:number;rows:number;count:number} | null>(null);
+    const dummyGlyphTextureRef = useRef<Texture | null>(null);
 
     const renderOnce = () => {
         const renderer = rendererRef.current;
@@ -619,8 +619,7 @@ function __OriginkitBase_DottedBackground({
             if (glyphTextureRef.current) {
                 try {
                     const tex = glyphTextureRef.current;
-                    if (typeof tex.destroy === "function") tex.destroy();
-                    else if (typeof tex.delete === "function") tex.delete();
+                    tex.gl.deleteTexture(tex.texture);
                 } catch {}
                 glyphTextureRef.current = null;
                 glyphGridRef.current = null;
@@ -628,8 +627,7 @@ function __OriginkitBase_DottedBackground({
             if (dummyGlyphTextureRef.current) {
                 try {
                     const tex = dummyGlyphTextureRef.current;
-                    if (typeof tex.destroy === "function") tex.destroy();
-                    else if (typeof tex.delete === "function") tex.delete();
+                    tex.gl.deleteTexture(tex.texture);
                 } catch {}
                 dummyGlyphTextureRef.current = null;
             }
@@ -646,7 +644,8 @@ function __OriginkitBase_DottedBackground({
             glRef.current = null;
             rafIdRef.current = null;
         };
-    }, []);
+    }, [cellSize, effPaletteCount, effectiveCharacters, effectivePlay, fontFamily,
+        fontSizePx, fontWeight, frequency, gamma, palette, paletteBias, speed, useGlyphAtlasFlag]);
 
     useEffect(() => {
         const perlin = perlinProgramRef.current;
@@ -670,8 +669,7 @@ function __OriginkitBase_DottedBackground({
                 if (glyphTextureRef.current) {
                     try {
                         const tex = glyphTextureRef.current;
-                        if (typeof tex.destroy === "function") tex.destroy();
-                        else if (typeof tex.delete === "function") tex.delete();
+                        tex.gl.deleteTexture(tex.texture);
                     } catch {}
                     glyphTextureRef.current = null;
                     glyphGridRef.current = null;
@@ -734,7 +732,7 @@ function __OriginkitBase_DottedBackground({
         speed,
         effPaletteCount,
         bgColor,
-        paletteKey,
+        palette, effectiveCharacters, useGlyphAtlasFlag,
         cellSize,
         gamma,
         paletteBias,
@@ -856,5 +854,5 @@ const __originkitPresetProps = {
 };
 
 export default function DottedBackground(props: Record<string, unknown>) {
-  return <__OriginkitBase_DottedBackground {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
+  return <OriginkitBaseDottedBackground {...(__originkitPresetProps as Record<string, unknown>)} {...props} />;
 }

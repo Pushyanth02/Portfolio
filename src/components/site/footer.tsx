@@ -8,7 +8,7 @@ export function Footer() {
           © {new Date().getFullYear()} pushyanth · infinity · <Clock /> ist
         </span>
         <span>
-          all rights reserved · no copying · set in <b>fraunces</b> · epilogue
+          set in <b>fraunces</b> · epilogue
           · space mono
         </span>
       </div>

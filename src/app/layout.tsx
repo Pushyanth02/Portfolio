@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Epilogue, Space_Mono } from "next/font/google";
 import "./globals.css";
+import "./portfolio.css";
 import { Suspense } from "react";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ContentProtection } from "@/components/site/content-protection";
@@ -35,9 +36,9 @@ const bp = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://pushyanth02.github.io/Portfolio/"),
-  title: "Pushyanth ∞ · Frontend-focused Software Engineer",
+  title: "Pushyanth Reddy ∞ Browser games & web apps",
   description:
-    "Pushyanth (Pushyanth02) · CS undergrad & frontend-focused software engineer building local-first, client-side applications. Archmage, Lemniscate, Dungeoncore Necromancer, and certificates.",
+    "Pushyanth Reddy, CS student at LPU. Explore my reading room, Delhi waterlogging prototype and browser games, including Hack Club Haven winner One Shot.",
   keywords: [
     "Pushyanth",
     "Pushyanth02",
@@ -47,7 +48,9 @@ export const metadata: Metadata = {
     "Lemniscate",
     "Archmage",
     "Dungeoncore Necromancer",
-    "AI-native",
+    "JalSetu",
+    "One Shot: Vector Recall",
+    "Riftbound: Crownfall",
     "deterministic",
     "self-hosted",
     "local-first",
@@ -72,12 +75,18 @@ export const metadata: Metadata = {
       { url: `${bp}/favicon.svg`, type: "image/svg+xml" },
     ],
     shortcut: [`${bp}/favicon.ico`],
-    apple: [{ url: `${bp}/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
+    apple: [
+      {
+        url: `${bp}/apple-touch-icon.png`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
   openGraph: {
-    title: "Pushyanth ∞ · Frontend-focused Software Engineer",
+    title: "Pushyanth Reddy ∞ Browser games & web apps",
     description:
-      "CS undergrad & frontend-focused software engineer building local-first, client-side applications. Archmage, Lemniscate, Dungeoncore Necromancer, and certificates.",
+      "Pushyanth Reddy, CS student at LPU. Explore my reading room, Delhi waterlogging prototype and browser games, including Hack Club Haven winner One Shot.",
     type: "website",
     siteName: "Pushyanth",
     locale: "en_US",
@@ -92,9 +101,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pushyanth ∞ · Frontend-focused Software Engineer",
+    title: "Pushyanth Reddy ∞ Browser games & web apps",
     description:
-      "Frontend-focused software engineer building local-first, client-side applications. Archmage, Lemniscate, Dungeoncore Necromancer, and certificates.",
+      "Pushyanth Reddy, CS student at LPU. Explore my reading room, Delhi waterlogging prototype and browser games, including Hack Club Haven winner One Shot.",
     images: [`${bp}/art/doodle.webp`],
   },
 };
@@ -104,7 +113,7 @@ const year = new Date().getFullYear();
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Pushyanth",
+  name: "Pushyanth Reddy",
   alternateName: "Pushyanth02",
   url: "https://pushyanth02.github.io/Portfolio/",
   jobTitle: "Frontend-focused Software Engineer",
@@ -122,7 +131,7 @@ const jsonLd = {
     "React",
     "Next.js",
     "Data Structures & Algorithms",
-    "Deterministic Systems",
+    "Browser Games",
     "Local-First Architectures",
   ],
 };
@@ -137,10 +146,14 @@ export default function RootLayout({
       <head>
         {/* Preconnect to Google Fonts for faster font loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         {/* noscript fallback: ensure reveals are visible without JS */}
         <noscript>
-          <style>{`.reveal,.lm .lm-in{opacity:1;transform:none}`}</style>
+          <style>{`.infinity-loader{display:none}.reveal,.lm .lm-in{opacity:1;transform:none}`}</style>
         </noscript>
         <script
           type="application/ld+json"
@@ -152,9 +165,7 @@ export default function RootLayout({
         className={`${fraunces.variable} ${epilogue.variable} ${spaceMono.variable} font-sans antialiased`}
       >
         <InfinityLoader />
-        <Suspense>
-          {children}
-        </Suspense>
+        <Suspense>{children}</Suspense>
         <ContentProtection />
         <SonnerToaster position="bottom-center" richColors={false} />
       </body>

@@ -1,63 +1,50 @@
-import type { IconName } from "@/components/site/icons";
-
-/**
- * Technologies — extracted verbatim from the latest resume
- * (public/Pushyanth_Reddy_Resume.pdf → TECHNICAL SKILLS), grouped for the
- * dedicated "Technologies" section that replaces the old AI Workbench.
- * Four categories: Languages, Frontend, Client/Browser Systems, and Tools.
- * Soft skills are intentionally excluded — the technologies section lists
- * only project-proven technical capabilities.
- */
-export type TechCategory = {
-  id: string;
-  label: string;
-  hint: string;
-  items: string[];
+export const skills = {
+  Languages: [
+    "TypeScript",
+    "JavaScript",
+    "Python",
+    "C",
+    "C++",
+    "SQL",
+    "HTML5",
+    "CSS3",
+  ],
+  "Frameworks and Libraries": [
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "Zustand",
+    "Three.js",
+    "MapLibre GL",
+    "Zod",
+  ],
+  "Browser APIs": ["IndexedDB", "Web Audio API", "Server-Sent Events (SSE)"],
+  "Developer Tools": [
+    "Git",
+    "GitHub",
+    "GitHub Actions (CI/CD)",
+    "Vercel",
+    "Bun",
+  ],
 };
-
-export const TECHNOLOGIES: TechCategory[] = [
-  {
-    id: "languages",
-    label: "Languages",
-    hint: "typed · strict · daily",
-    items: ["TypeScript", "JavaScript", "Python", "C", "C++", "SQL"],
-  },
-  {
-    id: "frontend",
-    label: "Frontend",
-    hint: "the interface core",
-    items: ["Next.js", "React", "Tailwind CSS", "Zustand", "HTML5", "CSS3"],
-  },
-  {
-    id: "browser",
-    label: "Client/Browser Systems",
-    hint: "storage · audio · streaming",
-    items: ["IndexedDB", "Web Audio API", "Server-Sent Events", "Zod (schema validation)"],
-  },
-  {
-    id: "tools",
-    label: "Tools",
-    hint: "ship · automate · deploy",
-    items: ["Git", "GitHub", "GitHub Actions (CI/CD)", "Vercel", "VS Code"],
-  },
-];
-
-export const TECH_TOTAL = TECHNOLOGIES.reduce((n, c) => n + c.items.length, 0);
-
-/** The 13 daily-driver AI tools (former "AI Workbench") — kept as a compact
- *  footer row inside the Technologies section. */
-export const TOOLS: { name: string; icon: IconName }[] = [
-  { name: "Claude", icon: "claude" },
-  { name: "ChatGPT", icon: "chatgpt" },
-  { name: "Gemini", icon: "gemini" },
-  { name: "Grok", icon: "grok" },
-  { name: "Google AI Studio", icon: "aistudio" },
-  { name: "Codex", icon: "codex" },
-  { name: "Claude Code", icon: "claudecode" },
-  { name: "VS Code", icon: "vscode" },
-  { name: "Kiro", icon: "kiro" },
-  { name: "Antigravity", icon: "antigravity" },
-  { name: "Z.ai", icon: "zai" },
-  { name: "Qwen", icon: "qwen" },
-  { name: "NVIDIA NIM", icon: "nvidianim" },
-];
+export const examples: Record<string, string> = {
+  TypeScript:
+    "In Archmage, spell combinations and enemy states share typed rules.",
+  React: "JalSetu uses React to keep reports and map views connected.",
+  "Next.js":
+    "Next.js exports this entire portfolio as static files for GitHub Pages.",
+  "Three.js":
+    "Archmage uses Three.js to place spells and characters in the same 3D arena.",
+  Phaser: "Phaser runs the rooms and encounters in Riftbound.",
+  "MapLibre GL":
+    "I used MapLibre GL to plot simulated flooding reports across Delhi.",
+  IndexedDB:
+    "Lemniscate keeps bookmarks and highlights in the browser using IndexedDB.",
+  "Web Audio API": "Archmage synthesizes sounds in the browser.",
+  Zod: "Lemniscate checks the shape of study responses with Zod.",
+  Zustand: "Zustand remembers the open project when you switch themes here.",
+  "Tailwind CSS":
+    "This site pairs Tailwind utilities with hand-written theme styles.",
+  "GitHub Actions":
+    "A GitHub Actions workflow builds this portfolio for GitHub Pages.",
+};

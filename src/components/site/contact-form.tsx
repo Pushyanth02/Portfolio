@@ -1,7 +1,9 @@
 "use client";
 
+import { useDialogFocus } from "./use-dialog-focus";
+
 import { useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
+import { profile } from "@/lib/portfolio";
 import { Send, X, CheckCircle2 } from "lucide-react";
 import { usePortfolioStore } from "@/lib/store";
 
@@ -30,7 +32,7 @@ import { usePortfolioStore } from "@/lib/store";
  * by clicking "send a note" → checking the Gmail compose window.
  */
 
-type Status = "idle" | "sending" | "done";
+type Status = "idle" | "done";
 
 type Fields = { name: string; email: string; message: string };
 type FieldErrors = Partial<Record<keyof Fields, string>>;
@@ -38,7 +40,7 @@ type FieldErrors = Partial<Record<keyof Fields, string>>;
 const EMPTY: Fields = { name: "", email: "", message: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** The inbox every prefilled Gmail draft targets. */
-const OWNER_EMAIL = "pushyanth2008@gmail.com";
+const OWNER_EMAIL = profile.email;
 
 function validateClient(f: Fields): FieldErrors {
   const errors: FieldErrors = {};
@@ -46,7 +48,7 @@ function validateClient(f: Fields): FieldErrors {
     errors.name = "2–80 characters, please";
   }
   if (!EMAIL_RE.test(f.email.trim())) {
-    errors.email = "that gmail doesn't look right";
+    errors.email = "Check your email address.";
   }
   if (f.message.trim().length < 10 || f.message.trim().length > 2000) {
     errors.message = "give me at least 10 characters (max 2000)";
@@ -65,6 +67,7 @@ export function ContactFormDialog() {
   const [closing, setClosing] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, open);
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const formId = useId();
 
@@ -109,7 +112,6 @@ export function ContactFormDialog() {
   if (!visible) return null;
 
   const requestClose = () => {
-    if (status === "sending") return; // don't abandon an in-flight send
     setClosing(true);
     window.setTimeout(() => {
       setClosing(false);
@@ -117,16 +119,15 @@ export function ContactFormDialog() {
     }, 240);
   };
 
-  const set = (key: keyof Fields) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFields((f) => ({ ...f, [key]: e.target.value }));
-    if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
-  };
+  const set =
+    (key: keyof Fields) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setFields((f) => ({ ...f, [key]: e.target.value }));
+      if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+    };
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (status === "sending") return;
 
     const clientErrors = validateClient(fields);
     if (Object.keys(clientErrors).length > 0) {
@@ -156,25 +157,10 @@ export function ContactFormDialog() {
 
     /* Open the compose window synchronously inside the user gesture so
        popup blockers allow it. */
-    const composeWin = window.open(compose, "_blank", "noopener,noreferrer");
-
-    if (composeWin) {
-      setStatus("done");
-      setFields(EMPTY);
-      toast.success("Message on its way", {
-        description: "A Gmail draft just opened — hit send and it lands in my inbox.",
-        duration: 5000,
-      });
-      requestClose();
-    } else {
-      /* Popup was blocked — surface a manual link instead. */
-      setStatus("done");
-      setComposeUrl(compose);
-      toast.info("Almost there", {
-        description: "Pop-up blocked — open the Gmail draft from the dialog.",
-        duration: 5000,
-      });
-    }
+    // noopener may return null even on success. Always leave a manual link.
+    window.open(compose, "_blank", "noopener,noreferrer");
+    setComposeUrl(compose);
+    setStatus("done");
   };
 
   const done = status === "done" && composeUrl !== null;
@@ -200,7 +186,7 @@ export function ContactFormDialog() {
               <h3 id={`${formId}-title`} className="cf-title">
                 send a note
               </h3>
-              <p className="cf-sub">straight to pushyanth&apos;s gmail</p>
+              <p className="cf-sub">To Pushyanth · Bangalore, India</p>
             </div>
           </div>
           <button
@@ -208,7 +194,6 @@ export function ContactFormDialog() {
             className="cf-close"
             onClick={requestClose}
             aria-label="Close contact form"
-            disabled={status === "sending"}
           >
             <X strokeWidth={2} aria-hidden="true" />
           </button>
@@ -216,11 +201,15 @@ export function ContactFormDialog() {
 
         {done ? (
           <div className="cf-success">
-            <CheckCircle2 className="cf-success-ic" strokeWidth={1.8} aria-hidden="true" />
-            <p className="cf-success-title">message saved ✓</p>
+            <CheckCircle2
+              className="cf-success-ic"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+            <p className="cf-success-title">Your draft is ready</p>
             <p className="cf-success-body">
-              your note is stored — open the prefilled Gmail draft below and
-              hit <b>send</b> to deliver it to the inbox.
+              Open your Gmail draft and press <b>send</b> to deliver it to the
+              inbox.
             </p>
             <a
               className="cf-open-draft"
@@ -247,11 +236,13 @@ export function ContactFormDialog() {
                 autoComplete="name"
                 value={fields.name}
                 onChange={set("name")}
-                placeholder="ada lovelace"
+                placeholder="Your name"
                 maxLength={80}
                 data-allow-copy
                 aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? `${formId}-name-err` : undefined}
+                aria-describedby={
+                  errors.name ? `${formId}-name-err` : undefined
+                }
               />
               {errors.name && (
                 <p className="cf-error" id={`${formId}-name-err`} role="alert">
@@ -261,7 +252,7 @@ export function ContactFormDialog() {
             </div>
 
             <div className="cf-field">
-              <label htmlFor={`${formId}-email`}>your gmail</label>
+              <label htmlFor={`${formId}-email`}>your email</label>
               <input
                 id={`${formId}-email`}
                 className={`cf-input${errors.email ? " cf-invalid" : ""}`}
@@ -274,7 +265,9 @@ export function ContactFormDialog() {
                 maxLength={120}
                 data-allow-copy
                 aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? `${formId}-email-err` : undefined}
+                aria-describedby={
+                  errors.email ? `${formId}-email-err` : undefined
+                }
               />
               {errors.email && (
                 <p className="cf-error" id={`${formId}-email-err`} role="alert">
@@ -292,15 +285,21 @@ export function ContactFormDialog() {
                 rows={5}
                 value={fields.message}
                 onChange={set("message")}
-                placeholder="got a project, a problem, or a beautifully weird idea? spill it…"
+                placeholder="What are you working on?"
                 maxLength={2000}
                 data-allow-copy
                 aria-invalid={!!errors.message}
-                aria-describedby={errors.message ? `${formId}-message-err` : undefined}
+                aria-describedby={
+                  errors.message ? `${formId}-message-err` : undefined
+                }
               />
               <div className="cf-field-foot">
                 {errors.message ? (
-                  <p className="cf-error" id={`${formId}-message-err`} role="alert">
+                  <p
+                    className="cf-error"
+                    id={`${formId}-message-err`}
+                    role="alert"
+                  >
                     {errors.message}
                   </p>
                 ) : (
@@ -320,23 +319,11 @@ export function ContactFormDialog() {
               aria-hidden="true"
             />
 
-            <button
-              type="submit"
-              className="cf-submit"
-              disabled={status === "sending"}
-            >
-              {status === "sending" ? (
-                <>
-                  <span className="cf-spinner" aria-hidden="true" /> sending…
-                </>
-              ) : (
-                <>
-                  send it <Send strokeWidth={1.9} aria-hidden="true" />
-                </>
-              )}
-            </button>              <p className="cf-note">
-              your note is validated locally, then a prefilled gmail draft
-              opens — one click there and it&apos;s in the inbox.
+            <button type="submit" className="cf-submit">
+              Prepare draft <Send strokeWidth={1.9} aria-hidden="true" />
+            </button>
+            <p className="cf-note">
+              You can review your note in Gmail before sending it.
             </p>
           </form>
         )}

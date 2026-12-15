@@ -1,5 +1,6 @@
 "use client";
 
+import { profile } from "@/lib/portfolio";
 import { memo, useEffect, useRef } from "react";
 import { usePortfolioStore } from "@/lib/store";
 import { CHANNELS } from "@/components/site/connect";
@@ -41,8 +42,7 @@ export const DevConnect = memo(function DevConnect() {
           className="connect-intro reveal"
           style={{ "--d": ".1s" } as React.CSSProperties}
         >
-          Got a project, a problem, or a beautifully weird idea? Pick a
-          line, or pipe a message straight through the form — I&apos;ll answer.
+          {profile.invitation}
         </p>
 
         <div className="reveal" style={{ "--d": ".12s" } as React.CSSProperties}>
@@ -59,7 +59,6 @@ export const DevConnect = memo(function DevConnect() {
                       type="button"
                       className="dv-conn-handle dv-conn-btn"
                       onClick={openContact}
-                      aria-label="Open the message form to send an email"
                       data-allow-copy
                     >
                       <span ref={mailValRef}>{c.handle}</span>
@@ -71,7 +70,6 @@ export const DevConnect = memo(function DevConnect() {
                       href={c.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${c.label}: ${c.handle}`}
                     >
                       {c.handle}
                       <span className="dv-conn-action">[ open ↗ ]</span>
@@ -81,7 +79,7 @@ export const DevConnect = memo(function DevConnect() {
               ))}
             </ul>
             <p className="dv-line dv-line-comment">
-              {"// replies usually ship faster than features"}
+              {"// opens a draft in Gmail"}
             </p>
           </DevWindow>
         </div>

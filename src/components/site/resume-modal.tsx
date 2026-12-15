@@ -1,6 +1,9 @@
 "use client";
 
+import { useDialogFocus } from "./use-dialog-focus";
+
 import { useEffect, useState, useCallback, useRef } from "react";
+import { ResumeDocument } from "./resume-document";
 import { Icon } from "./icons";
 import { assetUrl } from "@/lib/utils";
 import { toast } from "sonner";
@@ -52,7 +55,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
         if (blob.size < 512) throw new Error("suspiciously small");
         if (cancelled) return;
         objectUrl = URL.createObjectURL(
-          blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" })
+          blob.type === "application/pdf"
+            ? blob
+            : new Blob([blob], { type: "application/pdf" }),
         );
         setPdfSrc(objectUrl);
       } catch {
@@ -75,7 +80,8 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
       if (!iframeLoadedRef.current) {
         setActiveTab("clean");
         toast.info("Switched to Clean View", {
-          description: "This browser blocked the embedded PDF. The clean view always works.",
+          description:
+            "This browser blocked the embedded PDF. The clean view always works.",
           duration: 4000,
         });
       }
@@ -90,6 +96,16 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
     return () => {
       document.body.style.overflow = "";
     };
+  }, [isOpen]);
+
+  // Keep focus inside the open viewer and return to the header on close.
+  const viewer = useRef<HTMLDivElement>(null);
+  useDialogFocus(viewer, isOpen);
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    viewer.current?.querySelector<HTMLButtonElement>(".rh-btn-close")?.focus();
+    return () => previous?.focus();
   }, [isOpen]);
 
   // Close on Escape key
@@ -122,13 +138,8 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   // the host serves them — try the blob first, direct as fallback.
   const handleOpenTab = useCallback(() => {
     const src = pdfSrc ?? pdfUrl;
-    const win = window.open(src, "_blank", "noopener,noreferrer");
-    if (!win) {
-      // Popup blocked → behave like a download instead of dead-ending.
-      toast.info("Pop-up blocked, downloading instead", { duration: 3000 });
-      handleDownload();
-    }
-  }, [pdfSrc, pdfUrl, handleDownload]);
+    window.open(src, "_blank", "noopener,noreferrer");
+  }, [pdfSrc, pdfUrl]);
 
   if (!isOpen) return null;
 
@@ -157,6 +168,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
       </div>
       {/* ============ RESUME MODAL DIALOG ============ */}
       <div
+        ref={viewer}
         className="resume-backdrop"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
@@ -180,7 +192,8 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   Vulavala Pushyanth Reddy
                 </h3>
                 <p className="rh-sub">
-                  CS Undergrad · Frontend-focused Software Engineer · Bangalore, India
+                  CS Undergrad · Frontend-focused Software Engineer · Bangalore,
+                  India
                 </p>
               </div>
             </div>
@@ -289,243 +302,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               </div>
             ) : (
               <div className="resume-clean-view">
-                {/* Clean View Document */}
-                <article className="clean-doc">
-                  {/* Top Intro — one contact line, exactly as the resume prints it */}
-                  <header className="cd-head">
-                    <h2>PUSHYANTH REDDY</h2>
-                    <div className="cd-contacts">
-                      <a href="tel:+916363121593">+91-6363121593</a>
-                      <a href="mailto:pushyanth2008@gmail.com">
-                        pushyanth2008@gmail.com
-                      </a>
-                      <a
-                        href="https://www.linkedin.com/in/pushyanth-reddy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        LinkedIn ↗
-                      </a>
-                      <a
-                        href="https://github.com/Pushyanth02"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        GitHub ↗
-                      </a>
-                      <a
-                        href="https://pushyanth02.github.io/Portfolio/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Portfolio ↗
-                      </a>
-                    </div>
-                  </header>
-
-                  {/* Professional Summary */}
-                  <section className="cd-section">
-                    <h4>PROFESSIONAL SUMMARY</h4>
-                    <p className="cd-sum">
-                      Frontend-focused Software Engineer building local-first,
-                      client-side applications in TypeScript, Next.js, and React —
-                      including multi-format document parsing, real-time streaming
-                      UIs, and offline-capable state architectures. Comfortable
-                      with C/C++ fundamentals and relational databases; currently
-                      extending into backend API development and LLM-integrated
-                      systems.
-                    </p>
-                  </section>
-
-                  {/* Technical Skills */}
-                  <section className="cd-section">
-                    <h4>TECHNICAL SKILLS</h4>
-                    <div className="cd-skills">
-                      <div className="cd-row">
-                        <b>Languages:</b> TypeScript, JavaScript, Python, C,
-                        C++, SQL
-                      </div>
-                      <div className="cd-row">
-                        <b>Frontend:</b> Next.js, React, Tailwind CSS, Zustand,
-                        HTML5, CSS3
-                      </div>
-                      <div className="cd-row">
-                        <b>Client/Browser Systems:</b> IndexedDB, Web Audio API,
-                        Server-Sent Events, Zod (schema validation)
-                      </div>
-                      <div className="cd-row">
-                        <b>Tools:</b> Git, GitHub, GitHub Actions (CI/CD), Vercel,
-                        VS Code
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Technical Projects */}
-                  <section className="cd-section">
-                    <h4>PROJECTS</h4>
-
-                    <div className="cd-item">
-                      <div className="cd-item-head">
-                        <h5>
-                          <a
-                            href="https://github.com/Pushyanth02/Lemniscate"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Lemniscate ↗
-                          </a>
-                          <span className="cd-tech">
-                            {" "}
-                            | TypeScript, Next.js, IndexedDB, Zod, Web APIs
-                          </span>
-                          <a className="cd-git" href="https://lemniscate02.vercel.app/" target="_blank" rel="noopener noreferrer">Live ↗</a>
-                        </h5>
-                        <span className="cd-date">Apr 2024 – Aug 2026</span>
-                      </div>
-                      <ul>
-                        <li>
-                          Built a local-first document processor supporting 7 file
-                          formats (PDF, EPUB, DOCX) using pdf.js and JSZip for entirely
-                          client-side parsing, with no data ever leaving the browser.
-                        </li>
-                        <li>
-                          Consumed a token-streaming API via Server-Sent Events,
-                          rendering incremental UI updates in real time and validating
-                          every streamed payload against runtime Zod schemas to guarantee
-                          structural integrity.
-                        </li>
-                        <li>
-                          Implemented an on-device extractive summarization pipeline and
-                          an IndexedDB caching layer with hash-based keys for persistent,
-                          offline-capable document storage.
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="cd-item">
-                      <div className="cd-item-head">
-                        <h5>
-                          <a
-                            href="https://github.com/Pushyanth02/Dungeoncore-Necromancer"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Dungeoncore Necromancer ↗
-                          </a>
-                          <span className="cd-tech">
-                            {" "}
-                            | Next.js, React, TypeScript, Zustand
-                          </span>
-                          <a className="cd-git" href="https://pushyanth02.github.io/Dungeoncore-Necromancer/" target="_blank" rel="noopener noreferrer">Live ↗</a>
-                        </h5>
-                        <span className="cd-date">Jun 2026 – Aug 2026</span>
-                      </div>
-                      <ul>
-                        <li>
-                          Developed a responsive web reading platform featuring a unified
-                          command palette with client-side fuzzy search for low-latency query matching.
-                        </li>
-                        <li>
-                          Engineered a procedural audio synthesis engine using the Web Audio API
-                          to generate real-time dynamic soundscapes, eliminating external audio
-                          assets and reducing payload size.
-                        </li>
-                        <li>
-                          Shipped a static-exported reading platform meeting WCAG AA accessibility
-                          standards (focus trapping, ARIA live regions), deployed via GitHub Actions
-                          CI/CD to GitHub Pages.
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="cd-item">
-                      <div className="cd-item-head">
-                        <h5>
-                          <a
-                            href="https://github.com/Pushyanth02/Archmage"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Archmage ↗
-                          </a>
-                          <span className="cd-tech">
-                            {" "}
-                            | Next.js, TypeScript, Tailwind CSS
-                          </span>
-                          <a className="cd-git" href="https://pushyanth02.github.io/Archmage/" target="_blank" rel="noopener noreferrer">Live ↗</a>
-                        </h5>
-                        <span className="cd-date">Jan 2026 – Aug 2026</span>
-                      </div>
-                      <ul>
-                        <li>
-                          Engineered a browser-based arcade roguelike featuring 50 structured
-                          waves, 5 biomes, dynamically shuffled tyrants, endless progression,
-                          and responsive real-time gameplay systems.
-                        </li>
-                        <li>
-                          Designed deterministic gameplay mechanics in TypeScript, including
-                          seeded RNG, scaling difficulty curves, multi-element spell resonances,
-                          weighted reward cycling, and state-driven enemy/boss behaviour.
-                        </li>
-                        <li>
-                          Implemented persistent meta-progression, accessibility controls, HUD
-                          systems, and synthesized dynamic audio using the Web Audio API,
-                          delivering a fully client-side gameplay experience without accounts or
-                          backend services.
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
-
-                  {/* Education */}
-                  <section className="cd-section">
-                    <h4>EDUCATION</h4>
-                    <div className="cd-edu-grid">
-                      <div className="cd-edu-card">
-                        <div className="cd-item-head">
-                          <h5>Lovely Professional University</h5>
-                          <span className="cd-date">Aug 2025 – May 2029</span>
-                        </div>
-                        <p>
-                          Bachelor of Technology in Computer Science and
-                          Engineering
-                        </p>
-                        <span className="cd-score">CGPA: 7.98 · Phagwara, Punjab</span>
-                      </div>
-
-                      <div className="cd-edu-card">
-                        <div className="cd-item-head">
-                          <h5>Christ Academy Junior College</h5>
-                          <span className="cd-date">May 2023 – Mar 2025</span>
-                        </div>
-                        <p>
-                          Pre-University Course (12th Grade) – Science &amp;
-                          Mathematics
-                        </p>
-                        <span className="cd-score">Percentage: 86.0% · Bangalore, Karnataka</span>
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Certifications & Technical Training */}
-                  <section className="cd-section">
-                    <h4>CERTIFICATIONS &amp; TECHNICAL TRAINING</h4>
-                    <ul className="cd-cert-list">
-                      <li>
-                        <b>Computer Programming in C — iamneo</b>{" "}
-                        <span className="cd-date-tag">Jan 2026 – May 2026</span>
-                      </li>
-                      <li>
-                        <b>Data Analytics Essentials — Cisco</b>{" "}
-                        <span className="cd-date-tag">Feb 2026</span>
-                      </li>
-                      <li>
-                        <b>GitHub Foundations — Datacamp &amp; GitHub</b>{" "}
-                        <span className="cd-date-tag">Mar 2026</span>
-                      </li>
-                    </ul>
-                  </section>
-                </article>
+                <ResumeDocument />
               </div>
             )}
           </div>
